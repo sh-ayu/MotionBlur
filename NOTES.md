@@ -1,8 +1,8 @@
 # MotionBlur 作業メモ
 
 - 対象インスタンス: `%LOCALAPPDATA%\LeviLauncher\Instances\マイ1.26.60.05インスタンス\mods\MotionBlur`（差し替え前の DLL は `mod-backups\MotionBlur-<日時>` に保存する）
-- Git: `MotionBlur/` 単体のリポジトリ（ブランチ `main`）。GitHub の `sh-ayu/MotionBlur` は未作成。
-- 公開範囲: 未公開。予定は `github.com/sh-ayu/MotionBlur`（公開）、タグ `v1.0.0`、アセット `MotionBlur-client-windows-x64.zip`（`MotionBlur/` → `mods/MotionBlur/`）。
+- Git: `MotionBlur/` 単体のリポジトリ（ブランチ `main`）。リモートは `https://github.com/sh-ayu/MotionBlur`（公開）。
+- 公開範囲: 公開済み（2026-11-28）。`github.com/sh-ayu/MotionBlur`、タグ `v1.0.0`、アセット `MotionBlur-client-windows-x64.zip`（`MotionBlur/` → `mods/MotionBlur/`）。
 - アイコン: `assets/icon.png`（緑のグラデーション背景に正面から見た白い角丸の正方形（ブロック）と滑らかな残像。本家 Natural Motion Blur の「背景＋白い図形＋残像」の方向性に合わせたが、図形と配色は別物。1024×1024、`scripts/make_icon.py` で PIL 生成したオリジナル。草ブロック案・立方体案は不採用）。
 - 方式: D3D12 の Present フックで直前フレームと指数合成（`w = (strength/100)^(60*dt)`）。Natural Motion Blur（Java）の蓄積モードを参考にした独自実装でコードは流用していない。D3D11 では無効。
 - インスタンスの `config.json` は strength 25（実機で「50 は強すぎ」との指摘を受けて変更）。
@@ -24,4 +24,6 @@
 - ビルド・テスト: `MotionBlur.dll`（SHA-256 `762c5e1e3a61e453506671739208597dbdd78e8f99aed4c0da67be02041be5be`）ビルド成功、`motionblur_tests`・`motionblur_d3d12_smoke` 成功。コードの変更はなく、バージョン表記のみ変わった。
 - 配布 ZIP: `release/MotionBlur-client-windows-x64.zip`（SHA-256 `aa611321c9e05c55aae1861f353030d40af60eee48a7edf0b4b37a584559ab56`）。中身は DLL・manifest・modmenu・icon・README 2 種・CHANGELOG・LICENSE（pdb は含めない）。DLL・manifest・modmenu・icon がビルド成果物と一致、各マニフェストのバージョンと ID が一致することを確認。
 - 配置: 1.0.0 のビルドはインスタンスに未配置（インスタンスには修正後の 0.1.0 ビルドが入っている）。
-- 残り: GitHub リポジトリ作成と push、タグ `v1.0.0` の push、Release 作成と ZIP のダウンロード確認、LeviMC Discover への反映確認。
+- 公開: リポジトリ作成、`main` とタグ `v1.0.0`（`00b6f4e`）を push、Release `v1.0.0` に ZIP を添付（https://github.com/sh-ayu/MotionBlur/releases/tag/v1.0.0）。
+- 公開 ZIP の確認: ダウンロードした ZIP の SHA-256 が手元と一致、中身 8 ファイルと manifest のバージョン 1.0.0 を確認。`lip.toml` の logo URL（raw の `assets/icon.png`）が 200 を返すことを確認。
+- 残り: LeviMC の Discover による掲載の反映確認（手動 PR は出さない）。
