@@ -1,0 +1,8 @@
+{
+  "name": "MotionBlur",
+  "entry": "MotionBlur.dll",
+  "version": "1.0.0",
+  "type": "native",
+  "platform": "client",
+  "description": "Frame-rate independent motion blur for Minecraft Bedrock (Direct3D 12)."
+}

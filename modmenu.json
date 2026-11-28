@@ -1,0 +1,94 @@
+{
+  "$schema": "https://raw.githubusercontent.com/AFAlimru/ModMenuBE/main/schema/modmenu.schema.json",
+  "authors": [
+    "sh-ayu"
+  ],
+  "license": "MIT",
+  "icon": "icon.png",
+  "badges": [
+    "client"
+  ],
+  "lip": "github.com/sh-ayu/MotionBlur",
+  "links": {
+    "source": "https://github.com/sh-ayu/MotionBlur"
+  },
+  "config": {
+    "files": [
+      {
+        "path": "config/config.json",
+        "hidden": [
+          "version"
+        ],
+        "listedOnly": true,
+        "restartRequired": false,
+        "sections": [
+          {
+            "title": {
+              "en_US": "General",
+              "ja_JP": "全般"
+            },
+            "options": [
+              {
+                "key": "enabled",
+                "label": {
+                  "en_US": "Enabled",
+                  "ja_JP": "有効"
+                }
+              },
+              {
+                "key": "strength",
+                "label": {
+                  "en_US": "Blur strength",
+                  "ja_JP": "ブラーの強さ"
+                },
+                "description": {
+                  "en_US": "Share of the previous frame kept at 60 FPS. Higher values leave longer trails.",
+                  "ja_JP": "60 FPS時に前のフレームを残す割合。大きいほど残像が長くなります。"
+                },
+                "min": 0,
+                "max": 90,
+                "step": 5,
+                "format": "%d%%"
+              },
+              {
+                "key": "onlyWhilePlaying",
+                "label": {
+                  "en_US": "Only while playing",
+                  "ja_JP": "プレイ中だけ有効"
+                },
+                "description": {
+                  "en_US": "Keep menus, chat and inventories sharp.",
+                  "ja_JP": "メニュー・チャット・インベントリではブラーをかけません。"
+                }
+              },
+              {
+                "key": "toggleKey",
+                "label": {
+                  "en_US": "Toggle hotkey",
+                  "ja_JP": "切り替えキー"
+                },
+                "description": {
+                  "en_US": "Examples: F10, Ctrl+Shift+M, none",
+                  "ja_JP": "例 F10、Ctrl+Shift+M、none"
+                }
+              },
+              {
+                "key": "showToggleMessages",
+                "label": {
+                  "en_US": "Show toggle messages",
+                  "ja_JP": "切り替えをチャットに表示"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "commands": [
+    "mblur status",
+    "mblur toggle",
+    "mblur strength 50",
+    "mblur reload"
+  ]
+}

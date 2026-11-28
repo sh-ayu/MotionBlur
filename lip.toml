@@ -1,0 +1,22 @@
+format = 4
+id = "github.com/sh-ayu/MotionBlur"
+version = "1.0.0"
+
+[info]
+name = "MotionBlur"
+description = "Frame-rate independent motion blur for Minecraft Bedrock (Direct3D 12). The HUD stays sharp."
+tags = ["visual", "utility"]
+logo = "https://raw.githubusercontent.com/sh-ayu/MotionBlur/main/assets/icon.png"
+
+[[variants.""]]
+side = "client"
+platform = "win-x64"
+preserve = ["mods/MotionBlur/config/"]
+
+[variants."".deps]
+"github.com/LiteLDev/LeviLamina#client" = "26.60.*"
+
+[[variants."".assets]]
+type = "zip"
+urls = ["https://{{id}}/releases/download/v{{version}}/MotionBlur-client-windows-x64.zip"]
+place = [{ src = "MotionBlur/", dest = "mods/MotionBlur/" }]
