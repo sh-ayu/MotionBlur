@@ -1,4 +1,4 @@
-"""Generates assets/icon.png: a white block with a smooth motion trail on a green gradient. Original artwork."""
+"""Generates assets/icon.png: a white square block with a smooth motion trail on a green gradient. Original artwork."""
 from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
@@ -20,17 +20,19 @@ glow = Image.new("L", (S, S), 0)
 ImageDraw.Draw(glow).ellipse((900, 900, S - 900, S - 900), fill=70)
 bg = Image.alpha_composite(bg, Image.merge("RGBA", (*[Image.new("L", (S, S), 255)] * 3, glow.filter(ImageFilter.GaussianBlur(500)))))
 
-size = 1500
-h, q = size / 2, size / 4
-cx, cy = 2560, 2048
+# A front-facing block: a white rounded square.
+size = 1300
+half = size / 2
+cx, cy = 2600, 2048
+radius = 150
 trail = 1900
+left, top, right, bottom = cx - half, cy - half, cx + half, cy + half
 
-# Trail: the cube's silhouette swept to the left, fading in with a smooth horizontal ramp.
+# Trail: the square swept to the left, fading in with a smooth horizontal ramp.
 sweep = Image.new("L", (S, S), 0)
-ImageDraw.Draw(sweep).polygon([(cx - trail - h, cy - q), (cx - trail, cy - h), (cx, cy - h), (cx + h, cy - q),
-                               (cx + h, cy + q), (cx, cy + h), (cx - trail, cy + h), (cx - trail - h, cy + q)], fill=255)
+ImageDraw.Draw(sweep).rounded_rectangle((left - trail, top, right, bottom), radius, fill=255)
 ramp = Image.new("L", (S, 1))
-x0, x1 = cx - trail - h, cx
+x0, x1 = left - trail, left + radius
 for x in range(S):
     t = min(max((x - x0) / (x1 - x0), 0.0), 1.0)
     ramp.putpixel((x, 0), round(215 * t ** 1.8))
@@ -38,18 +40,13 @@ ramp = ramp.resize((S, S))
 trail_alpha = ImageChops.multiply(sweep, ramp).filter(ImageFilter.GaussianBlur(24))
 bg = Image.alpha_composite(bg, Image.merge("RGBA", (*[Image.new("L", (S, S), 255)] * 3, trail_alpha)))
 
-# Soft shadow under the cube, then the cube with gently shaded faces.
+# Soft shadow, then the block.
 shadow = Image.new("L", (S, S), 0)
-hexagon = [(cx, cy - h), (cx + h, cy - q), (cx + h, cy + q), (cx, cy + h), (cx - h, cy + q), (cx - h, cy - q)]
-ImageDraw.Draw(shadow).polygon([(x + 30, y + 140) for x, y in hexagon], fill=70)
+ImageDraw.Draw(shadow).rounded_rectangle((left + 30, top + 140, right + 30, bottom + 140), radius, fill=70)
 bg = Image.alpha_composite(bg, Image.merge("RGBA", (*[Image.new("L", (S, S), 0)] * 3, shadow.filter(ImageFilter.GaussianBlur(140)))))
-
-cube = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-d = ImageDraw.Draw(cube)
-d.polygon([(cx, cy - h), (cx + h, cy - q), (cx, cy), (cx - h, cy - q)], fill=(255, 255, 255, 255))
-d.polygon([(cx - h, cy - q), (cx, cy), (cx, cy + h), (cx - h, cy + q)], fill=(226, 246, 236, 255))
-d.polygon([(cx + h, cy - q), (cx, cy), (cx, cy + h), (cx + h, cy + q)], fill=(190, 228, 210, 255))
-bg = Image.alpha_composite(bg, cube)
+block = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+ImageDraw.Draw(block).rounded_rectangle((left, top, right, bottom), radius, fill=(255, 255, 255, 255))
+bg = Image.alpha_composite(bg, block)
 
 bg.resize((1024, 1024), Image.LANCZOS).save(OUT, optimize=True)
 print(OUT)
