@@ -1,65 +1,55 @@
-"""Generates assets/icon.png: a grass block leaving a motion trail. Original artwork (PIL only)."""
+"""Generates assets/icon.png: a white block with a smooth motion trail on a green gradient. Original artwork."""
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 S = 4096  # supersampled, saved at 1024
 OUT = Path(__file__).resolve().parent.parent / "assets" / "icon.png"
 
-GRASS_TOP = (112, 196, 74)
-GRASS_LEFT = (92, 166, 60)
-GRASS_RIGHT = (72, 136, 48)
-DIRT_LEFT = (150, 106, 70)
-DIRT_RIGHT = (116, 80, 52)
-
 
 def lerp(a, b, t):
-    return tuple(int(a[i] + (b[i] - a[i]) * t) for i in range(len(a)))
+    return tuple(round(a[i] + (b[i] - a[i]) * t) for i in range(len(a)))
 
 
-def face_quad(origin, u_axis, v_axis, u0, u1, v0, v1):
-    """Maps a rectangle in face (u, v) space to a screen polygon."""
-    def p(u, v):
-        return (origin[0] + u_axis[0] * u + v_axis[0] * v, origin[1] + u_axis[1] * u + v_axis[1] * v)
-    return [p(u0, v0), p(u1, v0), p(u1, v1), p(u0, v1)]
+# Background: diagonal gradient, bright mint (top left) to deep emerald (bottom right), with a soft centre glow.
+c0, c1 = (40, 200, 132), (5, 88, 62)
+N = 256
+small = Image.new("RGB", (N, N))
+small.putdata([lerp(c0, c1, (x + y) / (2 * (N - 1))) for y in range(N) for x in range(N)])
+bg = small.resize((S, S), Image.BICUBIC).convert("RGBA")
+glow = Image.new("L", (S, S), 0)
+ImageDraw.Draw(glow).ellipse((900, 900, S - 900, S - 900), fill=70)
+bg = Image.alpha_composite(bg, Image.merge("RGBA", (*[Image.new("L", (S, S), 255)] * 3, glow.filter(ImageFilter.GaussianBlur(500)))))
 
+size = 1500
+h, q = size / 2, size / 4
+cx, cy = 2560, 2048
+trail = 1900
 
-# Grass overhang on the sides: a band plus a few drips, in face (u, v) space.
-DRIPS = [(0.0, 0.18, 0.30), (0.18, 0.40, 0.22), (0.40, 0.55, 0.34), (0.55, 0.80, 0.22), (0.80, 1.0, 0.28)]
+# Trail: the cube's silhouette swept to the left, fading in with a smooth horizontal ramp.
+sweep = Image.new("L", (S, S), 0)
+ImageDraw.Draw(sweep).polygon([(cx - trail - h, cy - q), (cx - trail, cy - h), (cx, cy - h), (cx + h, cy - q),
+                               (cx + h, cy + q), (cx, cy + h), (cx - trail, cy + h), (cx - trail - h, cy + q)], fill=255)
+ramp = Image.new("L", (S, 1))
+x0, x1 = cx - trail - h, cx
+for x in range(S):
+    t = min(max((x - x0) / (x1 - x0), 0.0), 1.0)
+    ramp.putpixel((x, 0), round(215 * t ** 1.8))
+ramp = ramp.resize((S, S))
+trail_alpha = ImageChops.multiply(sweep, ramp).filter(ImageFilter.GaussianBlur(24))
+bg = Image.alpha_composite(bg, Image.merge("RGBA", (*[Image.new("L", (S, S), 255)] * 3, trail_alpha)))
 
+# Soft shadow under the cube, then the cube with gently shaded faces.
+shadow = Image.new("L", (S, S), 0)
+hexagon = [(cx, cy - h), (cx + h, cy - q), (cx + h, cy + q), (cx, cy + h), (cx - h, cy + q), (cx - h, cy - q)]
+ImageDraw.Draw(shadow).polygon([(x + 30, y + 140) for x, y in hexagon], fill=70)
+bg = Image.alpha_composite(bg, Image.merge("RGBA", (*[Image.new("L", (S, S), 0)] * 3, shadow.filter(ImageFilter.GaussianBlur(140)))))
 
-def block(cx, cy, size, alpha):
-    layer = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    g = ImageDraw.Draw(layer)
-    h, q = size / 2, size / 4
-    g.polygon([(cx, cy - h), (cx + h, cy - q), (cx, cy), (cx - h, cy - q)], fill=GRASS_TOP + (alpha,))
-    faces = [
-        ((cx - h, cy - q), (h, q), (0, h), DIRT_LEFT, GRASS_LEFT),
-        ((cx, cy), (h, -q), (0, h), DIRT_RIGHT, GRASS_RIGHT),
-    ]
-    for origin, u_axis, v_axis, dirt, grass in faces:
-        g.polygon(face_quad(origin, u_axis, v_axis, 0, 1, 0, 1), fill=dirt + (alpha,))
-        for u0, u1, v1 in DRIPS:
-            g.polygon(face_quad(origin, u_axis, v_axis, u0, u1, 0, v1), fill=grass + (alpha,))
-    return layer
+cube = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+d = ImageDraw.Draw(cube)
+d.polygon([(cx, cy - h), (cx + h, cy - q), (cx, cy), (cx - h, cy - q)], fill=(255, 255, 255, 255))
+d.polygon([(cx - h, cy - q), (cx, cy), (cx, cy + h), (cx - h, cy + q)], fill=(226, 246, 236, 255))
+d.polygon([(cx + h, cy - q), (cx, cy), (cx, cy + h), (cx + h, cy + q)], fill=(190, 228, 210, 255))
+bg = Image.alpha_composite(bg, cube)
 
-
-# Background: soft daytime sky gradient.
-bg = Image.new("RGBA", (S, S))
-d = ImageDraw.Draw(bg)
-top, bottom = (78, 140, 214, 255), (160, 206, 242, 255)
-for y in range(S):
-    d.line((0, y, S, y), fill=lerp(top, bottom, y / (S - 1)))
-
-# Trail: fading, blurred copies to the left, then the sharp block.
-size = 1700
-cx, cy = 2400, 2150
-for dx, a, blur in [(-1100, 40, 50), (-800, 75, 34), (-520, 115, 20), (-260, 165, 9)]:
-    bg = Image.alpha_composite(bg, block(cx + dx, cy, size, a).filter(ImageFilter.GaussianBlur(blur)))
-bg = Image.alpha_composite(bg, block(cx, cy, size, 255))
-
-mask = Image.new("L", (S, S), 0)
-ImageDraw.Draw(mask).rounded_rectangle((0, 0, S - 1, S - 1), 820, fill=255)
-icon = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-icon.paste(bg, (0, 0), mask)
-icon.resize((1024, 1024), Image.LANCZOS).save(OUT, optimize=True)
+bg.resize((1024, 1024), Image.LANCZOS).save(OUT, optimize=True)
 print(OUT)

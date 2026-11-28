@@ -3,7 +3,7 @@
 - 対象インスタンス: `%LOCALAPPDATA%\LeviLauncher\Instances\マイ1.26.60.05インスタンス\mods\MotionBlur`（差し替え前の DLL は `mod-backups\MotionBlur-<日時>` に保存する）
 - Git: `MotionBlur/` 単体のリポジトリ（ブランチ `main`）。GitHub の `sh-ayu/MotionBlur` は未作成。
 - 公開範囲: 未公開。予定は `github.com/sh-ayu/MotionBlur`（公開）、タグ `v1.0.0`、アセット `MotionBlur-client-windows-x64.zip`（`MotionBlur/` → `mods/MotionBlur/`）。
-- アイコン: `assets/icon.png`（草ブロックと残像、1024×1024、`scripts/make_icon.py` で PIL 生成したオリジナル）。
+- アイコン: `assets/icon.png`（緑のグラデーション背景に白い立方体と滑らかな残像。本家 Natural Motion Blur の「背景＋白い図形＋残像」の方向性に合わせたが、図形と配色は別物。1024×1024、`scripts/make_icon.py` で PIL 生成したオリジナル。草ブロック案は不採用）。
 - 方式: D3D12 の Present フックで直前フレームと指数合成（`w = (strength/100)^(60*dt)`）。Natural Motion Blur（Java）の蓄積モードを参考にした独自実装でコードは流用していない。D3D11 では無効。
 - インスタンスの `config.json` は strength 25（実機で「50 は強すぎ」との指摘を受けて変更）。
 
@@ -22,6 +22,6 @@
 - バージョンを 1.0.0 に統一（`manifest.json`、`xmake.lua` の modVersion、`lip.toml`、`tooth.json`）。`modmenu.json` に `icon` と `lip` を追加、ビルド時に `icon.png` を同梱。
 - 追加: `lip.toml`、`tooth.json`、`CHANGELOG.md`、`README.ja.md`、README に lip での導入手順。
 - ビルド・テスト: `MotionBlur.dll`（SHA-256 `762c5e1e3a61e453506671739208597dbdd78e8f99aed4c0da67be02041be5be`）ビルド成功、`motionblur_tests`・`motionblur_d3d12_smoke` 成功。コードの変更はなく、バージョン表記のみ変わった。
-- 配布 ZIP: `release/MotionBlur-client-windows-x64.zip`（SHA-256 `171877d4462b3cc6ad90ac123acce32d5752e2c0aeff38473154fdb3803cba63`）。中身は DLL・manifest・modmenu・icon・README 2 種・CHANGELOG・LICENSE（pdb は含めない）。DLL・manifest・modmenu・icon がビルド成果物と一致、各マニフェストのバージョンと ID が一致することを確認。
+- 配布 ZIP: `release/MotionBlur-client-windows-x64.zip`（SHA-256 `520ac659d2d09f39321a2e1933c7e5eb6b66ab75c311e9f055240517cd1a9e5d`）。中身は DLL・manifest・modmenu・icon・README 2 種・CHANGELOG・LICENSE（pdb は含めない）。DLL・manifest・modmenu・icon がビルド成果物と一致、各マニフェストのバージョンと ID が一致することを確認。
 - 配置: 1.0.0 のビルドはインスタンスに未配置（インスタンスには修正後の 0.1.0 ビルドが入っている）。
 - 残り: GitHub リポジトリ作成と push、タグ `v1.0.0` の push、Release 作成と ZIP のダウンロード確認、LeviMC Discover への反映確認。
