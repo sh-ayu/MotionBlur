@@ -35,3 +35,6 @@
 - ビルド・テスト: リリースビルド成功、`motionblur_tests`・`motionblur_d3d12_smoke` 成功。
 - 配布 ZIP: `release/MotionBlur-client-windows-x64.zip`。v1.0.0 の ZIP と同じ 8 ファイル。DLL・manifest・CHANGELOG のみ変わり、modmenu・icon・README・LICENSE は同一。
 - 配置: インスタンスには配置していない。
+- 公開: `main` とタグ `v1.0.1`（`3eddcf4`）を push、Release `v1.0.1` に ZIP を添付（https://github.com/sh-ayu/MotionBlur/releases/tag/v1.0.1）。
+- 公開 ZIP の確認: ダウンロードした ZIP の SHA-256 `4173eb108e842f8beaca2d8ea3e6dd452a360820e2abcf319cfdf050378a1f1f` が手元と一致、中身 8 ファイルと manifest のバージョン 1.0.1 を確認。`lip.toml` の logo URL が 200 を返すことを確認。
+- 残り: LeviMC の Discover による 1.0.1 の反映確認（手動 PR は出さない）。
