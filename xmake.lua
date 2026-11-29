@@ -25,7 +25,7 @@ if has_config("with_mod") then
         add_files("src/core/*.cpp", "src/mod/*.cpp")
         add_packages("levilamina", "nlohmann_json")
         add_rules("@levibuildscript/linkrule")
-        add_rules("@levibuildscript/modpacker", {modVersion = "1.0.0", modPlatform = "client"})
+        add_rules("@levibuildscript/modpacker", {modVersion = "1.0.1", modPlatform = "client"})
         after_build(function ()
             local out = path.join(os.projectdir(), "bin", "MotionBlur")
             os.mkdir(out)

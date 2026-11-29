@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.0.1] - 2026-11-29
+
+### Fixed
+- Resizing the window while the GPU is still busy no longer turns motion blur off for the rest of the session; the resize is retried on the next frame.
+
 ## [1.0.0] - 2026-11-28
 
 First public release for Minecraft: Bedrock Edition 1.26.60 / LeviLamina client 26.60.x.
