@@ -384,11 +384,8 @@ bool createPipeline(Renderer& r, DXGI_FORMAT format) {
     return true;
 }
 
+// The caller must have waited for the GPU to finish the blur work (waitIdle) first.
 bool createTargets(Renderer& r, UINT width, UINT height, DXGI_FORMAT format) {
-    if (!waitIdle(r)) {
-        log(true, "GPU did not finish the blur work in time; not resizing");
-        return false;
-    }
     r.cur.Reset();
     r.hist.Reset();
     r.histValid = false;
@@ -546,10 +543,16 @@ void process(IDXGISwapChain* swapChain) {
     UINT const        height = desc.BufferDesc.Height;
     DXGI_FORMAT const format = desc.BufferDesc.Format;
     if (width == 0 || height == 0) return;
-    if ((width != rr.width || height != rr.height || format != rr.format || !rr.cur)
-        && !createTargets(rr, width, height, format)) {
-        rr.failed = true;
-        return;
+    if (width != rr.width || height != rr.height || format != rr.format || !rr.cur) {
+        // A GPU that is only busy for now must not stop the blur for the session: retry next frame.
+        if (!waitIdle(rr)) {
+            log(true, "GPU did not finish the blur work in time; not resizing yet");
+            return;
+        }
+        if (!createTargets(rr, width, height, format)) {
+            rr.failed = true;
+            return;
+        }
     }
 
     UINT const slot = static_cast<UINT>(rr.frame % kSlots);
